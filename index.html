@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>🗝️opac</title>
+  <!-- Google Fonts: M PLUS Rounded 1c -->
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+  <!-- スマホでの適度な拡大（約120%）＆チェックボックス横並び保持対応 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    #meka-shisho-wrapper, #meka-shisho-wrapper * {
+      font-family: 'M PLUS Rounded 1c', sans-serif !important;
+      box-sizing: border-box;
+    }
+
+    /* デフォルト（PC等）：標準サイズ */
+    #meka-shisho {
+      font-size: 15px;
+    }
+
+    /* 虫眼鏡横の極小・淡色ステータス表示 */
+    #preloadIndicator {
+      display: inline-flex;
+      align-items: center;
+      margin-left: 6px;
+      font-size: 12px;
+      line-height: 1;
+      vertical-align: middle;
+      user-select: none;
+    }
+    #preloadIndicator.is-loading {
+      color: rgba(88, 28, 135, 0.24);
+    }
+    #preloadIndicator.is-ready {
+      color: rgba(120, 113, 133, 0.34);
+    }
+    #preloadIndicator.is-error {
+      color: rgba(180, 83, 9, 0.35);
+    }
+
+    /* loading... の文字が1文字ずつポコポコ上下するアニメ */
+    @keyframes pokoBounce {
+      0%, 60%, 100% {
+        transform: translateY(0);
+      }
+      30% {
+        transform: translateY(-2.5px);
+      }
+    }
+    .poko-char {
+      display: inline-block;
+      animation: pokoBounce 1.8s infinite ease-in-out;
+    }
+
+    /* タイピング見出し＆サブテキスト */
+    .typing {
+      display: block;
+      overflow: hidden;
+      white-space: nowrap;
+      border-right: 2px solid currentColor;
+      width: 0;
+      margin: 0 0 8px 0;
+      animation:
+        type 3s steps(23, end) forwards,
+        blink 1.0s step-end infinite;
+    }
+    @keyframes type {
+      to {
+        width: 23em;
+      }
+    }
+    @keyframes blink {
+      50% {
+        border-color: transparent;
+      }
+    }
+    .sub-text {
+      margin-top: 0;
+      font-size: 0.75em;
+      color: #483d8b;
+      line-height: 1.5;
+    }
+
+    /* opac_items.txt のレコード表示用スタイル */
+    #meka-shisho .item {
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    #meka-shisho .cnt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #meka-shisho .lbl {
+      display: inline-block;
+      border: 1px solid #7E22CE;
+      padding: 2px 6px;
+      font-size: 0.85em;
+      margin-right: 8px;
+      background: #FAF5FF;
+      color: #7E22CE;
+      text-align: center;
+      border-radius: 4px;
+    }
+    #meka-shisho .info {
+      flex: 1;
+      min-width: 200px;
+    }
+    #meka-shisho .ttl {
+      font-weight: bold;
+      color: #581C87;
+      margin-bottom: 4px;
+    }
+    #meka-shisho .auth {
+      color: #555;
+      margin-bottom: 4px;
+    }
+    #meka-shisho .pub {
+      color: #666;
+      margin-bottom: 6px;
+    }
+    #meka-shisho .ok {
+      color: #2D6A4F;
+      font-weight: bold;
+    }
+    #meka-shisho .ng {
+      color: #D90429;
+      font-weight: bold;
+    }
+    #meka-shisho .j-ttl {
+      font-weight: bold;
+      color: #B45309;
+      margin-bottom: 4px;
+    }
+    #meka-shisho .j-hold {
+      color: #666;
+    }
+    #meka-shisho .el-ttl {
+      font-weight: bold;
+      color: #4338CA;
+      margin-bottom: 4px;
+    }
+    #meka-shisho .el-link {
+      color: #4338CA;
+      text-decoration: underline;
+    }
+    #meka-shisho .pf {
+      background: #F3E8FF;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      color: #6B21A8;
+    }
+
+    /* スマホ対応：約120%に拡大し、フィルターが改行されないよう調整 */
+    @media screen and (max-width: 768px) {
+      #meka-shisho-wrapper {
+        font-size: 1.2em !important;
+      }
+      #meka-shisho {
+        padding: 12px !important;
+      }
+      #meka-shisho .search-box-container {
+        flex-direction: column !important;
+      }
+      #meka-shisho #searchInput {
+        width: 100% !important;
+        font-size: 15px !important;
+        padding: 12px 14px !important;
+      }
+      #meka-shisho #mekaSearchBtn {
+        width: 100% !important;
+        font-size: 15px !important;
+        padding: 12px 18px !important;
+      }
+      #meka-shisho label {
+        font-size: 14px !important;
+        padding: 5px 8px !important;
+      }
+      #meka-shisho .result-item-content,
+      #meka-shisho #bookResult h4,
+      #meka-shisho #noResultMsg,
+      #meka-shisho #alwaysSearchHelp {
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+      }
+      #meka-shisho select,
+      #meka-shisho option {
+        font-size: 14px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="meka-shisho-wrapper" style="width: 100%; max-width: 100%; margin: 0 auto;">
+    <h3 class="sectionHead" style="color: #581C87; font-size: 1.2em;">
+      <a href="./" style="text-decoration:none;">🔎</a><span id="preloadIndicator" class="is-loading" aria-live="polite"><span class="poko-char" style="animation-delay:0s">l</span><span class="poko-char" style="animation-delay:0.08s">o</span><span class="poko-char" style="animation-delay:0.16s">a</span><span class="poko-char" style="animation-delay:0.24s">d</span><span class="poko-char" style="animation-delay:0.32s">i</span><span class="poko-char" style="animation-delay:0.40s">n</span><span class="poko-char" style="animation-delay:0.48s">g</span><span class="poko-char" style="animation-delay:0.56s">.</span><span class="poko-char" style="animation-delay:0.64s">.</span><span class="poko-char" style="animation-delay:0.72s">.</span></span>
+    </h3>
+
+    <p class="typing" style="font-size: 0.8em; color: #555; line-height: 1.6;">図書・雑誌・電子資料をまとめて検索できます！</p>
+    <p class="sub-text">
+      検索対象は【所蔵図書】【所蔵雑誌の特集名】【契約中の電子資料】です。<br>
+      電子資料は院内LANまたはID・パスワードを使ってご利用ください。
+    </p>
+
+    <!-- 全体コンテナ（すみれ色・ラベンダー基調） -->
+    <div id="meka-shisho" style="position: relative; z-index: 1000; font-size: 15px; color: #333; margin: 15px auto; padding: 20px; background-color: #FAF5FF; border-radius: 12px; text-align: center; border: 2px solid #D8B4FE; box-shadow: 0 4px 6px rgba(0,0,0,0.04);">
+      <!-- 右上のデータ基準日表示 -->
+      <div style="position: absolute; top: 12px; right: 15px; font-size: 0.75em; color: #888; font-weight: normal;">
+        [2026/11/30のデータです]
+      </div>
+
+      <!-- フィルターチェックボックス -->
+      <div style="margin-top: 10px; margin-bottom: 12px; font-size: 0.95em; display: flex; justify-content: center; gap: 6px; flex-wrap: wrap;">
+        <label style="background: #ffffff; padding: 6px 12px; border-radius: 20px; border: 1px solid #E9D5FF; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" class="filter-check" value="all" checked> すべて</label>
+        <label style="background: #ffffff; padding: 6px 12px; border-radius: 20px; border: 1px solid #E9D5FF; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" class="filter-check" value="book" checked> 図書</label>
+        <label style="background: #ffffff; padding: 6px 12px; border-radius: 20px; border: 1px solid #E9D5FF; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" class="filter-check" value="journal" checked> 雑誌</label>
+        <label style="background: #ffffff; padding: 6px 12px; border-radius: 20px; border: 1px solid #E9D5FF; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;"><input type="checkbox" class="filter-check" value="electronic" checked> 電子</label>
+      </div>
+
+      <!-- 検索窓とボタン -->
+      <div class="search-box-container" style="display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <input type="text" id="searchInput" placeholder="例：がん看護、ガイドライン など" style="flex: 1; min-width: 220px; padding: 12px 15px; font-size: 15px; border: 2px solid #7E22CE; border-radius: 25px; outline: none; background: white; box-shadow: inset 0 2px 4px rgba(0,0,0,0.03);">
+        <button id="mekaSearchBtn" style="padding: 12px 24px; background-color: #7E22CE; color: #fff; border: none; border-radius: 25px; font-weight: bold; font-size: 15px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: background 0.2s;">検索する</button>
+      </div>
+
+      <!-- 検索結果エリア -->
+      <div id="resultArea" style="display:none; text-align: left; margin-top: 20px; background: #ffffff; padding: 15px; border-radius: 8px; border: 1px solid #D8B4FE;">
+        <hr style="border: 0; border-top: 1px dashed #7E22CE; margin: 15px 0; opacity: 0.3;">
+
+        <div id="bookResult">
+          <h4 style="color: #581C87; border-bottom: 2px solid #FAF5FF; padding-bottom: 6px; margin: 10px 0; font-size: 16px;">📚 お探しの資料はこちらですか？</h4>
+          <div id="bookList"></div>
+          <div id="loadMoreContainer" style="text-align: center; margin: 15px 0; display: none;">
+            <a href="javascript:void(0);" id="loadMoreBtn" class="alink01" style="color: #581C87; font-weight: bold; text-decoration: none; background: #FAF5FF; padding: 8px 16px; border-radius: 20px; display: inline-block; border: 1px solid #D8B4FE;">検索結果をもっと見る ▾</a>
+          </div>
+        </div>
+
+        <!-- 0件のとき -->
+        <div id="noResultMsg" style="display:none; color: #333; line-height: 1.6; font-size: 14px; padding: 10px 0;">
+          <p style="text-align: center; color: #333; font-size: 0.95em; margin-bottom: 15px;">
+            「<strong id="searchedWord" style="color: #581C87; font-size: 1.05em; font-weight: bold;"></strong>」を見つけられませんでした。
+          </p>
+        </div>
+      </div><!-- /#resultArea -->
+
+      <!-- 検索実行後は常に一番下に表示する案内・ヒントエリア -->
+      <div id="alwaysSearchHelp" style="display: none; color: #333; line-height: 1.6; font-size: 14px; padding: 10px 0; margin-top: 15px;">
+        <!-- 全件検索ボタン領域 -->
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; margin-bottom: 20px;">
+          <a id="mainBookBtn" style="text-decoration: none;" href="" target="_blank" rel="noopener">
+            <span style="display: inline-block; background-color: #F3E8FF; color: #6B21A8; padding: 10px 18px; border-radius: 25px; font-weight: bold; box-shadow: 0 3px 0 #D8B4FE; border: 1px solid #D8B4FE; font-size: 0.9em;"> 🔍 全ての図書から探す</span>
+          </a>
+          <a id="mainZasshiBtn" style="text-decoration: none;" href="" target="_blank" rel="noopener">
+            <span style="display: inline-block; background-color: #F3E8FF; color: #6B21A8; padding: 10px 18px; border-radius: 25px; font-weight: bold; box-shadow: 0 3px 0 #D8B4FE; border: 1px solid #D8B4FE; font-size: 0.9em;"> 🔍 全ての雑誌から探す</span>
+          </a>
+        </div>
+
+        <!-- 案内とヒント -->
+        <div style="background: #ffffff; padding: 15px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9em; border: 1px solid #D8B4FE; text-align: left;">
+          <div style="font-weight: bold; color: #581C87; border-bottom: 2px solid #FAF5FF; padding-bottom: 4px; margin-bottom: 8px; font-size: 0.95em;">
+            💡 お探しの資料が見つからないとき
+          </div>
+          <p style="margin: 0 0 12px 0; color: #333; line-height: 1.5; font-size: 0.92em;">
+            司書自作のため、データがうまく反映されていないことがあります。<br/>
+            上の（<strong>全ての図書／雑誌から探す</strong>）もご利用ください。
+          </p>
+
+          <div style="font-weight: bold; color: #581C87; border-bottom: 1px dashed #D8B4FE; padding-bottom: 4px; margin: 12px 0 8px 0; font-size: 0.95em;">
+            💡 再検索のヒント
+          </div>
+          <ul style="margin: 0 0 12px 0; padding-left: 20px; color: #555; line-height: 1.5; font-size: 0.92em;">
+            <li style="margin-bottom: 6px;">
+              <strong>単語で検索:</strong> 「タイトルの一部分」や「スペース区切り」でお試しください。
+            </li>
+            <li style="margin-bottom: 6px;">
+              <strong>論文の検索:</strong> このフォームは論題ではなく<strong>「特集名」「掲載誌名」</strong>でヒットします。<br/>
+              [<a href="https://login.jamas.or.jp/enter.html" target="_blank" rel="noopener" style="color: #7E22CE; text-decoration: underline;">医中誌Web</a>]
+              [<a href="https://pubmed.ncbi.nlm.nih.gov/?otool=ijpncchlib" target="_blank" rel="noopener" style="color: #7E22CE; text-decoration: underline;">PubMed</a>]
+              [<a href="https://www.niigata-cc.jp/facilities/list/202603_journal_catolog.pdf" target="_blank" rel="noopener" style="color: #7E22CE; text-decoration: underline;">全雑誌目録</a>] 参照
+            </li>
+            <li>
+              <strong>からだのとしょかんの本:</strong> 一般書・闘病記などは
+              [<a href="https://booklog.jp/users/karadatosho" target="_blank" rel="noopener" style="color: #7E22CE; text-decoration: underline;">ブクログ</a>] で検索できます。
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    const DATA_FILE_URL = './opac_items.txt';
+    const LOG_API_URL = 'https://script.google.com/macros/s/AKfycbwOHyZa4l5FROvHUjwhG7EiEf-r7lHey3qhQL2_I7DyUOoIKhfXYMZwFWh0TKltif9T/exec';
+
+    const BASE_BOOK_URL = 'https://ls-assist.viewer.kintoneapp.com/public/4eee326aad71c95a685ee880f49566a7916da604e1369f3ddbb3ac5c264ab590';
+    const BASE_ZASSHI_URL = 'https://ls-assist.viewer.kintoneapp.com/public/0b0c01cd11a87a93614950e19bacba95340949bc3721f6d1c136188af42ca845';
+
+    const PAGE_SIZE = 10;
+
+    let allRecords = [];
+    let matchedRecords = [];
+    let currentIndex = 0;
+    let isDataLoaded = false;
+    let loadPromise = null;
+    let isEventsInitialized = false;
+
+    function normalize(text) {
+      if (!text) return "";
+      return String(text)
+        .replace(/[！-～]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function setPreloadIndicator(state) {
+      const el = document.getElementById('preloadIndicator');
+      if (!el) return;
+      el.classList.remove('is-loading', 'is-ready', 'is-error');
+
+      if (state === 'ready') {
+        el.classList.add('is-ready');
+        el.textContent = 'ready';
+      } else if (state === 'error') {
+        el.classList.add('is-error');
+        el.textContent = 'retry';
+      } else {
+        el.classList.add('is-loading');
+        const chars = ['l','o','a','d','i','n','g','.','.','.'];
+        el.innerHTML = chars.map((ch, idx) =>
+          `<span class="poko-char" style="animation-delay:${(idx * 0.08).toFixed(2)}s">${ch}</span>`
+        ).join('');
+      }
+    }
+
+    function parseHtmlRecords(htmlText) {
+      const container = document.createElement('div');
+      container.innerHTML = htmlText;
+      const nodes = Array.from(container.querySelectorAll('.item'));
+
+      return nodes.map(node => {
+        const type = node.getAttribute('data-type') || '';
+        const year = parseInt(node.getAttribute('data-year'), 10) || 0;
+        const title = node.getAttribute('data-title') || '';
+        const rawKey = node.getAttribute('data-key') || node.textContent || '';
+
+        return {
+          type: type,
+          year: year,
+          title: title,
+          normKey: normalize(rawKey),
+          html: node.outerHTML
+        };
+      });
+    }
+
+    function loadAllRecords(forceReload = false) {
+      if (!forceReload && isDataLoaded) {
+        setPreloadIndicator('ready');
+        return Promise.resolve(allRecords);
+      }
+
+      if (loadPromise) {
+        return loadPromise;
+      }
+
+      setPreloadIndicator('loading');
+
+      loadPromise = fetch(DATA_FILE_URL, { cache: 'no-cache' })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          return response.text();
+        })
+        .then(htmlText => {
+          allRecords = parseHtmlRecords(htmlText);
+          isDataLoaded = true;
+          setPreloadIndicator('ready');
+          return allRecords;
+        })
+        .catch(err => {
+          setPreloadIndicator('error');
+          throw err;
+        })
+        .finally(() => {
+          loadPromise = null;
+        });
+
+      return loadPromise;
+    }
+
+    function preloadData() {
+      loadAllRecords(false).catch(() => {});
+    }
+
+    preloadData();
+
+    function updateMainButtons(word) {
+      const mainBookBtn = document.getElementById('mainBookBtn');
+      const mainZasshiBtn = document.getElementById('mainZasshiBtn');
+      if (!mainBookBtn || !mainZasshiBtn) return;
+
+      if (!word) {
+        mainBookBtn.href = BASE_BOOK_URL;
+        mainZasshiBtn.href = BASE_ZASSHI_URL;
+        return;
+      }
+      const encodedWord = encodeURIComponent(word);
+      mainBookBtn.href = `${BASE_BOOK_URL}?additionalFilters=%5B%7B"with"%3A"and"%2C"filters"%3A%5B%7B"field"%3A"文字列__複数行_"%2C"sign"%3A"like"%2C"value"%3A"${encodedWord}"%2C"with"%3A"or"%7D%2C%7B"field"%3A"文字列__1行__20"%2C"sign"%3A"%3D"%2C"value"%3A"${encodedWord}"%2C"with"%3A"or"%7D%5D%7D%5D`;
+      mainZasshiBtn.href = `${BASE_ZASSHI_URL}?additionalFilters=%5B%7B"with"%3A"and"%2C"filters"%3A%5B%7B"field"%3A"文字列__複数行_"%2C"sign"%3A"like"%2C"value"%3A"${encodedWord}"%2C"with"%3A"or"%7D%2C%7B"field"%3A"文字列__1行__13"%2C"sign"%3A"like"%2C"value"%3A"${encodedWord}"%2C"with"%3A"or"%7D%2C%7B"field"%3A"文字列__1行__16"%2C"sign"%3A"%3D"%2C"value"%3A"${encodedWord}"%2C"with"%3A"or"%7D%5D%7D%5D`;
+    }
+
+    function sortRecords(records, sortType) {
+      return records.sort((a, b) => {
+        if (sortType === 'new') return (b.year || 0) - (a.year || 0);
+        if (sortType === 'old') return (a.year || 0) - (b.year || 0);
+        if (sortType === 'title') return (a.title || "").localeCompare(b.title || "", 'ja');
+        return 0;
+      });
+    }
+
+    function renderResults() {
+      const bookList = document.getElementById('bookList');
+      const loadMoreContainer = document.getElementById('loadMoreContainer');
+      const nextChunk = matchedRecords.slice(currentIndex, currentIndex + PAGE_SIZE);
+
+      nextChunk.forEach(rec => {
+        const temp = document.createElement('div');
+        temp.innerHTML = rec.html;
+        const itemEl = temp.firstElementChild;
+        if (itemEl) {
+          bookList.appendChild(itemEl);
+        }
+      });
+
+      currentIndex += PAGE_SIZE;
+      if (loadMoreContainer) {
+        loadMoreContainer.style.display = currentIndex < matchedRecords.length ? 'block' : 'none';
+      }
+    }
+
+    async function mekaSearch() {
+      const searchInput = document.getElementById('searchInput');
+      const rawWord = searchInput ? searchInput.value.trim() : '';
+      if (!rawWord) {
+        alert('検索ワードを入力してください。');
+        return;
+      }
+
+      const resultArea = document.getElementById('resultArea');
+      const bookList = document.getElementById('bookList');
+      const noResultMsg = document.getElementById('noResultMsg');
+      const bookResultDiv = document.getElementById('bookResult');
+      const loadMoreContainer = document.getElementById('loadMoreContainer');
+      const alwaysSearchHelp = document.getElementById('alwaysSearchHelp');
+      const searchedWordEl = document.getElementById('searchedWord');
+
+      resultArea.style.display = 'block';
+      bookResultDiv.style.display = 'block';
+
+      if (!isDataLoaded) {
+        bookList.innerHTML = `
+          <div style="text-align: center; padding: 25px; color: #7E22CE; font-weight: bold;">
+            <style>
+              @keyframes runRight {
+                0% { transform: translateX(-30px) scaleX(-1); }
+                48% { transform: translateX(30px) scaleX(-1); }
+                50% { transform: translateX(30px) scaleX(1); }
+                98% { transform: translateX(-30px) scaleX(1); }
+                100% { transform: translateX(-30px) scaleX(-1); }
+              }
+              .running-emoji {
+                display: inline-block;
+                font-size: 1.8em;
+                margin-bottom: 10px;
+                animation: runRight 2.2s infinite ease-in-out;
+              }
+            </style>
+            <div class="running-emoji">🏃‍♀️💨</div>
+            <div style="font-size: 1.1em; margin-bottom: 8px;">🔎ただいま、検索しています！</div>
+            <div style="font-size: 0.85em; color: #666; font-weight: normal;">データを読み込んでいます…少々お待ちください🙇‍♀️</div>
+          </div>
+        `;
+      } else {
+        bookList.innerHTML = `<div style="text-align: center; padding: 10px; color: #7E22CE;">検索中...</div>`;
+      }
+
+      noResultMsg.style.display = 'none';
+      if (alwaysSearchHelp) alwaysSearchHelp.style.display = 'block';
+
+      const normalizedInput = normalize(rawWord);
+      const keywords = normalizedInput.split(/\s+/).filter(k => k !== "");
+
+      if (searchedWordEl) searchedWordEl.textContent = rawWord;
+      updateMainButtons(rawWord);
+
+      if (LOG_API_URL && !LOG_API_URL.includes('ここに')) {
+        fetch(LOG_API_URL, { method: 'POST', body: JSON.stringify({ keyword: rawWord }) }).catch(() => {});
+      }
+
+      const checkedTypes = Array.from(document.querySelectorAll('.filter-check:checked')).map(cb => cb.value);
+
+      try {
+        await loadAllRecords(false);
+
+        matchedRecords = allRecords.filter(rec => {
+          const typeMatch = checkedTypes.includes('all') || checkedTypes.includes(rec.type);
+          const keywordMatch = keywords.every(k => rec.normKey.includes(k));
+          return typeMatch && keywordMatch;
+        });
+
+        const sortSelect = document.getElementById('sortSelect');
+        const currentSort = sortSelect ? sortSelect.value : 'new';
+        sortRecords(matchedRecords, currentSort);
+
+        bookList.innerHTML = '';
+        currentIndex = 0;
+        const hasBook = matchedRecords.length > 0;
+
+        bookResultDiv.style.display = hasBook ? 'block' : 'none';
+        noResultMsg.style.display = hasBook ? 'none' : 'block';
+
+        if (hasBook) {
+          let sortContainer = document.getElementById('sortContainer');
+          if (!sortContainer) {
+            sortContainer = document.createElement('div');
+            sortContainer.id = 'sortContainer';
+            sortContainer.style.cssText = 'text-align: right; margin-bottom: 10px; font-size: 0.9em;';
+            sortContainer.innerHTML = `
+              <label style="color: #581C87; font-weight: bold;">並び替え:
+                <select id="sortSelect" style="padding: 6px 10px; border-radius: 4px; border: 1px solid #D8B4FE; background: #fff; cursor: pointer;">
+                  <option value="new">新しい順</option>
+                  <option value="old">古い順</option>
+                  <option value="title">50音順</option>
+                </select>
+              </label>
+            `;
+            bookResultDiv.insertBefore(sortContainer, bookList);
+
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+              sortRecords(matchedRecords, e.target.value);
+              bookList.innerHTML = '';
+              currentIndex = 0;
+              renderResults();
+            });
+          }
+          renderResults();
+        } else {
+          if (loadMoreContainer) loadMoreContainer.style.display = 'none';
+        }
+
+        resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (error) {
+        console.error('エラー詳細:', error);
+        bookList.innerHTML = `<div style="color: red; padding: 10px;">⚠️ データの取得に失敗しました。<br><small>${error.message}</small></div>`;
+      }
+    }
+
+    function initEvents() {
+      if (isEventsInitialized) return;
+      const btn = document.getElementById('mekaSearchBtn');
+      const input = document.getElementById('searchInput');
+      const loadMoreBtn = document.getElementById('loadMoreBtn');
+      const filterChecks = document.querySelectorAll('.filter-check');
+      const allCheck = document.querySelector('.filter-check[value="all"]');
+      const subChecks = document.querySelectorAll('.filter-check:not([value="all"])');
+
+      if (!btn || !input) return;
+      isEventsInitialized = true;
+
+      filterChecks.forEach(cb => {
+        cb.addEventListener('change', () => {
+          if (cb.value === 'all') {
+            subChecks.forEach(sub => { sub.checked = allCheck.checked; });
+          } else {
+            const allSubChecked = Array.from(subChecks).every(sub => sub.checked);
+            if (allCheck) allCheck.checked = allSubChecked;
+          }
+        });
+      });
+
+      btn.addEventListener('click', mekaSearch);
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') mekaSearch(); });
+      input.addEventListener('input', (e) => { updateMainButtons(e.target.value.trim()); });
+      if (loadMoreBtn) {
+        loadMoreBtn.addEventListener('click', (e) => { e.preventDefault(); renderResults(); });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initEvents);
+    } else {
+      initEvents();
+    }
+  })();
+  </script>
+
+  <footer style="margin-top: 40px; padding: 20px 0; text-align: center; border-top: 1px solid #eaeaea;">
+    <p style="font-size: 0.75rem; color: #8c8c8c; line-height: 1.5; margin: 0;">
+      ※このページは司書が試験的に制作したものであり、所属機関の公式Webサイトおよび図書管理システムとは一切関係ありません。
+    </p>
+  </footer>
+</body>
+</html>
