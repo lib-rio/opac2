@@ -5,7 +5,7 @@
   <title>opac2</title>
   <!-- Google Fonts: M PLUS Rounded 1c -->
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
-  <!-- スマホでの適度な拡大（約120%）＆チェックボックス横並び保持対応 -->
+  <!-- スマホ対応 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <style>
@@ -19,7 +19,7 @@
       font-size: 15px;
     }
 
-    /* 虫眼鏡横の極小・淡色ステータス表示 */
+    /* ステータス表示 */
     #preloadIndicator {
       display: inline-flex;
       align-items: center;
@@ -39,7 +39,7 @@
       color: rgba(180, 83, 9, 0.35);
     }
 
-    /* loading... の文字が1文字ずつポコポコ上下するアニメ */
+    /* loadingアニメ */
     @keyframes pokoBounce {
       0%, 60%, 100% {
         transform: translateY(0);
@@ -53,7 +53,7 @@
       animation: pokoBounce 1.8s infinite ease-in-out;
     }
 
-    /* タイピング見出し＆サブテキスト */
+    /* 見出しアニメ*/
     .typing {
       display: block;
       overflow: hidden;
@@ -154,7 +154,7 @@
       color: #6B21A8;
     }
 
-    /* スマホ対応：約120%に拡大し、フィルターが改行されないよう調整 */
+    /* スマホ対応フィルターが改行されないよう調整 */
     @media screen and (max-width: 768px) {
       #meka-shisho-wrapper {
         font-size: 1.2em !important;
@@ -202,8 +202,8 @@
     <p class="typing" style="font-size: 0.8em; color: #555; line-height: 1.6;">図書・雑誌・電子資料をまとめて検索できます！</p>
     <p class="sub-text">
       検索対象は【所蔵図書】【所蔵雑誌の特集名】【契約中の電子資料】です。<br>
-      電子資料は院内LANまたはID・パスワードを使ってご利用ください。<br>
-      [データは2026/12/1時点のものです]
+      電子資料は院内LANまたはID・パスワード🗝️を使ってご利用ください。<br>
+      📣データは2026/12/8時点のものです
     </p>
 
     <!-- 全体コンテナ（すみれ色・ラベンダー基調） -->
