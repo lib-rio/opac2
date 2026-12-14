@@ -82,7 +82,7 @@
       line-height: 1.5;
     }
 
-    /* opac_items.txt のレコード表示用スタイル */
+    /* opac_items.txt の表示 */
     #meka-shisho .item {
       padding: 12px 0;
       border-bottom: 1px solid #eee;
@@ -203,7 +203,7 @@
     <p class="sub-text">
       検索対象は【所蔵図書】【所蔵雑誌の特集名】【契約中の電子資料】です。<br>
       電子資料は院内LANまたはID・パスワード🗝️を使ってご利用ください。<br>
-      📣データは2026/12/8時点のものです
+      ＊データは2026/12/8時点のものです
     </p>
 
     <!-- 全体コンテナ（すみれ色・ラベンダー基調） -->
@@ -578,7 +578,32 @@
             if (allCheck) allCheck.checked = allSubChecked;
           }
         });
-      });
+      <script>
+(function() {
+  function applyQueryFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get('q') || '').trim();
+    if (!q) return;
+
+    const input = document.getElementById('searchInput');
+    if (!input) return;
+
+    input.value = q;
+    if (typeof updateMainButtons === 'function') {
+      updateMainButtons(q);
+    }
+    if (typeof mekaSearch === 'function') {
+      mekaSearch();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', applyQueryFromUrl);
+  } else {
+    applyQueryFromUrl();
+  }
+})();
+</script>});
 
       btn.addEventListener('click', mekaSearch);
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') mekaSearch(); });
