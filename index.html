@@ -578,32 +578,7 @@
             if (allCheck) allCheck.checked = allSubChecked;
           }
         });
-      <script>
-(function() {
-  function applyQueryFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const q = (params.get('q') || '').trim();
-    if (!q) return;
-
-    const input = document.getElementById('searchInput');
-    if (!input) return;
-
-    input.value = q;
-    if (typeof updateMainButtons === 'function') {
-      updateMainButtons(q);
-    }
-    if (typeof mekaSearch === 'function') {
-      mekaSearch();
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    window.addEventListener('DOMContentLoaded', applyQueryFromUrl);
-  } else {
-    applyQueryFromUrl();
-  }
-})();
-</script>});
+      });
 
       btn.addEventListener('click', mekaSearch);
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') mekaSearch(); });
@@ -620,7 +595,37 @@
     }
   })();
   </script>
+  <script>
+    // もともとの opac2 のスクリプト（ここはそのまま触らなくてOK！）
+  </script>
 
+  <!-- ↓ ここに新しく追加するスクリプトをまるごと置く -->
+  <script>
+  (function() {
+    function applyQueryFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const q = (params.get('q') || '').trim();
+      if (!q) return;
+
+      const input = document.getElementById('searchInput');
+      if (!input) return;
+
+      input.value = q;
+      if (typeof updateMainButtons === 'function') {
+        updateMainButtons(q);
+      }
+      if (typeof mekaSearch === 'function') {
+        mekaSearch();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', applyQueryFromUrl);
+    } else {
+      applyQueryFromUrl();
+    }
+  })();
+  </script>
   <footer style="margin-top: 40px; padding: 20px 0; text-align: center; border-top: 1px solid #eaeaea;">
     <p style="font-size: 0.75rem; color: #8c8c8c; line-height: 1.5; margin: 0;">
       ※このページは司書が試験的に制作したものであり、所属機関のWebサイトおよび図書管理システムとは一切関係ありません。
