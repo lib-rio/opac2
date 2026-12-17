@@ -415,7 +415,7 @@
         <span id="preloadIndicator" class="is-loading" aria-live="polite">データ準備中...</span>
       </h3>
       <p class="sub-text">
-        📖 <strong>図書室にある書籍・雑誌・電子資料をまとめて検索できます❕</strong><br>
+        📖 <strong>図書室にある書籍・雑誌・電子資料をまとめて検索できます</strong><br>
         🗝️ 電子資料の利用には院内LANまたはID・パスワードが必要です<br>
         <span class="update-date">[データ更新日：2026/12/17]</span>
       </p>
@@ -540,13 +540,13 @@
 
       if (state === 'ready') {
         el.classList.add('is-ready');
-        el.textContent = '準備完了';
+        el.textContent = 'ready';
       } else if (state === 'error') {
         el.classList.add('is-error');
-        el.textContent = '再読込が必要';
+        el.textContent = 'リロードしてください';
       } else {
         el.classList.add('is-loading');
-        el.textContent = 'データ準備中...';
+        el.textContent = 'loading...';
       }
     }
 
