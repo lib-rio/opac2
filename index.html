@@ -652,7 +652,11 @@
         loadMoreContainer.style.display = currentIndex < matchedRecords.length ? 'block' : 'none';
       }
     }
-
+    function getQueryParamQ() {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      return q ? q.trim() : '';
+    }
     async function mekaSearch() {
       const searchInput = document.getElementById('searchInput');
       const rawWord = searchInput ? searchInput.value.trim() : '';
@@ -745,6 +749,18 @@
             const allSubChecked = Array.from(subChecks).every(sub => sub.checked);
             if (allCheck) allCheck.checked = allSubChecked;
           }
+          const initialQuery = getQueryParamQ();
+      if (initialQuery) {
+        input.value = initialQuery;
+        updateMainButtons(initialQuery);
+        loadAllRecords(false)
+          .then(() => {
+            mekaSearch();
+          })
+          .catch(() => {
+            mekaSearch();
+          });
+      }
         });
       });
 
