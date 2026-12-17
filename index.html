@@ -386,7 +386,6 @@
         width: 100%;
         font-size: 16px;
       }
-      
       .filter-group {
         gap: 4px;
       }
@@ -398,8 +397,6 @@
       .filter-label input[type="checkbox"] {
         width: 14px;
         height: 14px;
-      }
-    }
       }
       #resultArea {
         padding: 12px;
@@ -652,11 +649,13 @@
         loadMoreContainer.style.display = currentIndex < matchedRecords.length ? 'block' : 'none';
       }
     }
+
     function getQueryParamQ() {
       const params = new URLSearchParams(window.location.search);
       const q = params.get('q');
       return q ? q.trim() : '';
     }
+
     async function mekaSearch() {
       const searchInput = document.getElementById('searchInput');
       const rawWord = searchInput ? searchInput.value.trim() : '';
@@ -749,7 +748,10 @@
             const allSubChecked = Array.from(subChecks).every(sub => sub.checked);
             if (allCheck) allCheck.checked = allSubChecked;
           }
-          const initialQuery = getQueryParamQ();
+        });
+      });
+
+      const initialQuery = getQueryParamQ();
       if (initialQuery) {
         input.value = initialQuery;
         updateMainButtons(initialQuery);
@@ -761,8 +763,6 @@
             mekaSearch();
           });
       }
-        });
-      });
 
       if (sortSelect) {
         sortSelect.addEventListener('change', (e) => {
